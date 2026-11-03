@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.1]
+
+### Fixed
+
+- An invalid (non-JSON) response from the OASA API, such as an HTML error page, was treated as "no arrivals" and cleared the screen. It is now handled like a timeout: the last known arrivals stay on screen and the module retries on the next interval.
+
+### Added
+
+- Invalid API responses are logged (first 120 characters) to make such problems easier to diagnose.
+
 ## [1.1.0]
 
 ### Added

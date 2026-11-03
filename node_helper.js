@@ -28,8 +28,16 @@ module.exports = NodeHelper.create({
       var data = "";
       res.on("data", function (chunk) { data += chunk; });
       res.on("end", function () {
-        try { callback(null, JSON.parse(data)); }
-        catch { callback(null, null); }
+        var parsed;
+        try {
+          parsed = JSON.parse(data);
+        } catch {
+          // Not valid JSON (e.g. an HTML error page): report it as a failure,
+          // so callers keep the last known data instead of treating it as "no arrivals"
+          console.log("MMM-OASABus: invalid response from " + url + " -> " + String(data).slice(0, 120));
+          return callback("invalid response", null);
+        }
+        callback(null, parsed);
       });
     });
     req.setTimeout(10000, function () {
