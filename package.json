@@ -1,6 +1,6 @@
 {
   "name": "mmm-oasabus",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "MagicMirror² module showing live bus and trolleybus arrivals for Athens (OASA Telematics API).",
   "main": "MMM-OASABus.js",
   "repository": {
