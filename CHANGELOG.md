@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.2.0]
+
+### Added
+
+- New `maxMinutes` option: arrivals later than this many minutes are hidden (for example `maxMinutes: 30` shows only the next 30 minutes). Leave it out, or set it to `0`, to show all arrivals as before.
+
+### Changed
+
+- Trolleybus detection now uses the list of trolleybus lines categorized by OASA (1, 2, 3, 4, 5, 6, 10, 11, 12, 14, 15, 16, 17, 18, 19, 19B, 20, 21, 24, 25) instead of the 1–16 range. Lines 7, 8, 9 and 13 are no longer shown with the trolleybus badge.
+- Lines with a trailing asterisk (for example `5*`) are recognized as trolleybuses and get the trolleybus badge.
+- `19B` is recognized whether the B is a Latin or a Greek letter.
+
 ## [1.1.1]
 
 ### Fixed
