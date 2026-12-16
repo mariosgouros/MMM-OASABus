@@ -11,6 +11,7 @@ A [MagicMirror²](https://magicmirror.builders/) module that displays live bus a
 - Automatic **bus vs trolleybus** detection — blue badge for buses, amber for trolleybuses (lines 1–16)
 - Filter by line, direction, or show all arrivals at a stop
 - Two display modes: **full** and **compact**
+- Optional time window: show only arrivals up to a number of minutes you choose (`maxMinutes`)
 - Configurable refresh interval
 - Graceful handling of API timeouts — keeps last known data on screen without errors
 - No npm dependencies — uses Node.js built-in modules only
@@ -69,6 +70,7 @@ Add the following block to your `config/config.js` inside the `modules` array:
     routeType: "",
     displayMode: "full",
     stopDescrEng: "",
+    maxMinutes: 30,
     updateInterval: 60000
   }
 }
@@ -85,6 +87,7 @@ Add the following block to your `config/config.js` inside the `modules` array:
 | `routeType` | `string` | `""` | Filter by direction. `"1"` = inbound, `"2"` = outbound. Leave empty to show both directions. |
 | `displayMode` | `string` | `"full"` | `"full"` shows line badge, route description and arrival time. `"compact"` shows line badge and arrival time only, in a narrower layout. |
 | `stopDescrEng` | `string` | `""` | Optional. If provided, used as the stop display name directly, skipping the API name lookup. Useful if you want a custom label. |
+| `maxMinutes` | `number` | `0` | Optional. Only show arrivals due within this many minutes. For example, `30` shows arrivals up to 30' away and hides later ones. Leave empty or set to `0` to show all arrivals. |
 | `updateInterval` | `number` | `30000` | How often to refresh arrival data, in milliseconds. Minimum recommended: `30000` (30 seconds). |
 
 ### Module-level options (outside `config`)
@@ -98,10 +101,14 @@ Add the following block to your `config/config.js` inside the `modules` array:
 
 ## Bus vs Trolleybus Detection
 
-Athens trolleybus lines are always identified by a single or double-digit number between **1 and 16** (e.g. `1`, `3`, `7`, `11`). The module detects this automatically from the `LineID` returned by the API and applies a different badge color:
+The module marks trolleybus lines with an amber badge and regular bus lines with a blue badge. It decides from the `LineID` returned by the API, using the list of trolleybus lines categorized by OASA:
+
+`1, 2, 3, 4, 5, 6, 10, 11, 12, 14, 15, 16, 17, 18, 19, 19B, 20, 21, 24, 25`
 
 - **Blue badge** — regular bus
 - **Amber badge** — trolleybus
+
+Lines that OASA writes with a trailing asterisk (for example `5*` or `10*`) are treated as the same trolleybus line. The badge still shows the line exactly as OASA sends it, asterisk included.
 
 No configuration is needed for this feature.
 
