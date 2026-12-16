@@ -160,6 +160,12 @@ module.exports = NodeHelper.create({
             continue;
           }
 
+          var maxMinutes = parseInt(cfg.maxMinutes, 10);
+          if (maxMinutes > 0 && parseInt(a.btime2, 10) > maxMinutes) {
+            console.log("MMM-OASABus: skip " + rc + " arrives in " + a.btime2 + "' (maxMinutes=" + maxMinutes + ")");
+            continue;
+          }
+
           results.push({
             btime2: a.btime2,
             lineID: info.lineID,

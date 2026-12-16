@@ -5,6 +5,7 @@ Module.register("MMM-OASABus", {
     stopCode: "",              // required — StopCode from OASA API
     stopDescrEng: "",          // optional — display label only (skips API name lookup if set)
     displayMode: "full",       // "full" = show route description | "compact" = line + time only
+    maxMinutes: 0,             // optional — hide arrivals later than this many minutes (0 or empty = no limit)
     updateInterval: 30000      // refresh interval in milliseconds
   },
 
@@ -21,7 +22,8 @@ Module.register("MMM-OASABus", {
       lineID: this.config.lineID || null,
       routeType: this.config.routeType || null,
       stopCode: this.config.stopCode,
-      stopDescrEng: this.config.stopDescrEng
+      stopDescrEng: this.config.stopDescrEng,
+      maxMinutes: parseInt(this.config.maxMinutes, 10) || 0
     });
   },
 
@@ -60,10 +62,20 @@ Module.register("MMM-OASABus", {
     }
   },
 
-  // Returns true if lineID belongs to a trolleybus (Athens trolleybus lines are 1–16)
+  // Trolleybus lines as categorized by OASA. A line may also appear with a trailing
+  // asterisk (e.g. "5*"); it is treated as the same trolleybus line.
+  trolleyLines: ["1", "2", "3", "4", "5", "6", "10", "11", "12", "14", "15", "16", "17", "18", "19", "19B", "20", "21", "24", "25"],
+
+  // Returns true if lineID belongs to a trolleybus
   isTrolleybus: function (lineID) {
-    var n = parseInt(lineID, 10);
-    return !isNaN(n) && String(n) === String(lineID).trim() && n >= 1 && n <= 16;
+    // Greek capitals that look like Latin letters (OASA mixes them, e.g. "19Β")
+    var lookalikes = { "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X" };
+    var id = String(lineID === undefined || lineID === null ? "" : lineID)
+      .trim()
+      .toUpperCase()
+      .replace(/\*+$/, "")
+      .replace(/[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]/g, function (ch) { return lookalikes[ch]; });
+    return this.trolleyLines.indexOf(id) !== -1;
   },
 
   getDom: function () {
